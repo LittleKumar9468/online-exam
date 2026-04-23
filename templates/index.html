@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Exam Portal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #0a39c5, #00c6ff); 
+            margin: 0; padding: 20px; color: #333;
+        }
+
+        .exam-header {
+            background: white; padding: 15px 30px; border-radius: 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            max-width: 1000px; margin: 0 auto 30px; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .question-card {
+            background: white; padding: 30px; border-radius: 20px;
+            max-width: 1000px; margin: 20px auto; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .option-label {
+            display: block; padding: 15px; border: 1px solid #eee;
+            margin: 10px 0; border-radius: 10px; cursor: pointer; transition: 0.3s;
+        }
+
+        .option-label:hover { background: #f0f7ff; border-color: #00c6ff; }
+
+        .submit-btn {
+            display: block; width: 100%; max-width: 1000px; margin: 40px auto;
+            padding: 15px; background: #28a745; color: white; border: none;
+            border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer;
+        }
+
+        /* 🚨 RED DANGER MODAL (Appears on 3rd switch) */
+        #dangerModal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95); z-index: 9999; justify-content: center; align-items: center;
+            backdrop-filter: blur(15px);
+        }
+
+        .modal-content {
+            background: #d90429; color: white; padding: 50px; border-radius: 30px;
+            text-align: center; max-width: 500px; border: 5px solid white;
+            animation: shake 0.3s infinite;
+        }
+
+        .modal-content h2 { font-size: 35px; margin-bottom: 20px; text-transform: uppercase; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        /* 💬 Toast for Normal Warnings (1st & 2nd switch) */
+        #toast {
+            visibility: hidden; min-width: 300px; background-color: #333; color: #fff;
+            text-align: center; border-radius: 50px; padding: 16px;
+            position: fixed; z-index: 1000; left: 50%; bottom: 50px;
+            transform: translateX(-50%); font-weight: 600; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 50px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 50px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+    <div id="toast">⚠️ Warning: Tab switching is strictly prohibited!</div>
+
+    <div class="exam-header">
+        <h2 style="margin:0">Secure Exam Portal 🖋️</h2>
+        <div id="timer" style="color: #0a39c5; font-weight: 700; font-size: 20px;">Time Left: 02:00 ⏱️</div>
+    </div>
+
+    <form id="examForm" action="/submit" method="POST">
+        {% for q in questions %}
+        <div class="question-card">
+            <h3 style="color: #0a39c5;">{{ loop.index }}. {{ q.question }}</h3>
+            {% for opt in q.options %}
+            <label class="option-label">
+                <input type="radio" name="{{ q.id }}" value="{{ opt }}"> {{ opt }}
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="submit-btn">FINISH AND SUBMIT EXAM</button>
+    </form>
+
+    <div id="dangerModal">
+        <div class="modal-content">
+            <h2>🚨 EXAM TERMINATED 🚨</h2>
+            <p style="font-size: 20px;">Multiple tab switching violations detected. <br><br><b>Your exam is being submitted automatically.</b></p>
+            <p style="font-size: 14px; opacity: 0.8; margin-top: 20px;">Redirecting in 3 seconds...</p>
+        </div>
+    </div>
+
+    <script>
+        let tabSwitchCount = 0;
+        const dangerModal = document.getElementById('dangerModal');
+        const toast = document.getElementById('toast');
+        const form = document.getElementById('examForm');
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                tabSwitchCount++;
+                
+                if (tabSwitchCount <= 2) {
+                    // 1st and 2nd switch: Normal Toast Warning
+                    showToast(`Warning (${tabSwitchCount}/3): Tab switching is not allowed!`);
+                } 
+                else if (tabSwitchCount >= 3) {
+                    // 3rd switch: Show Red Modal and Auto-Submit
+                    dangerModal.style.display = 'flex';
+                    setTimeout(() => {
+                        form.submit();
+                    }, 3000); // 3-second delay to show the red warning before submitting
+                }
+            }
+        });
+
+        function showToast(msg) {
+            toast.innerText = msg;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // Timer Logic
+        let time = 120;
+        const timerElement = document.getElementById('timer');
+        setInterval(() => {
+            if (time <= 0) form.submit();
+            let m = Math.floor(time / 60);
+            let s = time % 60;
+            timerElement.innerText = `Time Left: ${m}:${s < 10 ? '0' : ''}${s} ⏱️`;
+            time--;
+        }, 1000);
+    </script>
+</body>
+</html>

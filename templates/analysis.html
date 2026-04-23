@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analysis Dashboard | Professional</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #0a39c5, #00c6ff); 
+            background-attachment: fixed; 
+            color: white; 
+            padding: 20px;
+            margin: 0;
+        }
+        .container { max-width: 1200px; margin: auto; }
+        
+        .dashboard-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 25px; 
+            margin-top: 30px; 
+        }
+        
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.12); 
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25); 
+            padding: 30px; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            transition: 0.4s ease;
+        }
+
+        .glass-card:hover { 
+            transform: translateY(-8px); 
+            background: rgba(255, 255, 255, 0.18); 
+        }
+
+        .full-width { grid-column: span 2; }
+        
+        .stat-label { font-size: 16px; opacity: 0.9; font-weight: 300; }
+        .stat-val { font-size: 42px; font-weight: 700; color: #00ff88; text-shadow: 0 0 10px rgba(0,255,136,0.3); }
+
+        h2, h3 { margin-top: 0; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; font-size: 1.2rem;}
+
+        /* Heatmap Styling */
+        .heatmap { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+        .tag { 
+            padding: 10px 20px; 
+            border-radius: 12px; 
+            font-size: 14px; 
+            font-weight: 700; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .strong { background: #00ff88; color: #004d00; }
+        .average { background: #ffcc00; color: #4d3d00; }
+        .weak { background: #ff4d4d; color: #ffffff; }
+
+        /* Chart Canvas Resize */
+        .chart-container {
+            position: relative;
+            height: 350px; /* Fixed Height for better visibility */
+            width: 100%;
+        }
+
+        ul { padding-left: 20px; }
+        li { margin-bottom: 10px; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align: center; font-weight: 700; margin-bottom: 40px;">EXAM ANALYTICS REPORT 📊</h1>
+
+    <div class="dashboard-grid">
+        <div class="glass-card full-width">
+            <div style="display: flex; justify-content: space-around; text-align: center;">
+                <div><span class="stat-label">Previous Score</span> <div class="stat-val">{{prev}}</div></div>
+                <div><span class="stat-label">Current Score</span> <div class="stat-val">{{curr}}</div></div>
+                <div><span class="stat-label">Improvement</span> <div class="stat-val" style="color: {% if improvement >=0 %}#00ff88{% else %}#ff4d4d{% endif %};">{% if improvement >=0 %}+{% endif %}{{improvement}}</div></div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3>Subject Proficiency 🎯</h3>
+            <div class="chart-container">
+                <canvas id="subjectChart"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3>Consistency Trend 📈</h3>
+            <div class="chart-container">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3>Topic Wise Analysis</h3>
+            <p class="stat-label">Performance status of individual modules:</p>
+            <div class="heatmap">
+                <span class="tag {% if nm >= 4 %}strong{% elif nm >= 2 %}average{% else %}weak{% endif %}">Numerical Methods</span>
+                <span class="tag {% if sd >= 4 %}strong{% elif sd >= 2 %}average{% else %}weak{% endif %}">System Design</span>
+                <span class="tag {% if os >= 4 %}strong{% elif os >= 2 %}average{% else %}weak{% endif %}">Operating Systems</span>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3>AI Recommendations 💡</h3>
+            <ul>
+                {% if nm < 4 %}<li>Review <b>Numerical Methods</b>: Focus on Root Finding algorithms.</li>{% endif %}
+                {% if sd < 4 %}<li>Improve <b>System Design</b>: Practice SOLID principles again.</li>{% endif %}
+                {% if os < 4 %}<li>Check <b>Operating Systems</b>: Revise Semaphore & Deadlocks.</li>{% endif %}
+                <li>Try a full-length mock test to improve time management.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+// Common configuration for fonts
+const chartFontConfig = {
+    family: "'Poppins', sans-serif",
+    size: 14,
+    weight: '600'
+};
+
+// Radar Chart
+const ctx1 = document.getElementById('subjectChart').getContext('2d');
+new Chart(ctx1, {
+    type: 'radar',
+    data: {
+        labels: ['Numerical', 'Design', 'OS'],
+        datasets: [{
+            label: 'Marks Obtained',
+            data: [{{nm}}, {{sd}}, {{os}}],
+            backgroundColor: 'rgba(0, 255, 136, 0.3)',
+            borderColor: '#00ff88',
+            borderWidth: 3,
+            pointBackgroundColor: '#fff',
+            pointRadius: 5,
+            pointHoverRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { labels: { color: '#fff', font: chartFontConfig } },
+            tooltip: { 
+                enabled: true,
+                callbacks: { label: (context) => ` Score: ${context.raw} Points` }
+            }
+        },
+        scales: {
+            r: {
+                angleLines: { color: 'rgba(255,255,255,0.3)' },
+                grid: { color: 'rgba(255,255,255,0.3)' },
+                pointLabels: { color: '#fff', font: chartFontConfig },
+                ticks: { display: false, stepSize: 1 }
+            }
+        }
+    }
+});
+
+// Updated Line Chart (Red for Previous, Black for Current)
+const ctx2 = document.getElementById('lineChart').getContext('2d');
+new Chart(ctx2, {
+    type: 'line',
+    data: {
+        labels: ['Numerical', 'Design', 'OS'],
+        datasets: [
+            {
+                label: 'Previous Attempt',
+                data: [{{prev_nm}}, {{prev_sd}}, {{prev_os}}],
+                borderColor: '#ff4d4d', // Bold Red
+                backgroundColor: '#ff4d4d',
+                borderWidth: 5,
+                pointRadius: 8,
+                pointHoverRadius: 12,
+                tension: 0.3,
+                fill: false
+            },
+            {
+                label: 'Current Attempt',
+                data: [{{nm}}, {{sd}}, {{os}}],
+                borderColor: '#000000', // Solid Black
+                backgroundColor: '#000000',
+                borderWidth: 5,
+                pointRadius: 8,
+                pointHoverRadius: 12,
+                tension: 0.3,
+                fill: false
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+                labels: { 
+                    color: '#fff', 
+                    font: { family: "'Poppins', sans-serif", size: 16, weight: '800' } 
+                } 
+            },
+            tooltip: {
+                enabled: true,
+                backgroundColor: '#fff',
+                titleColor: '#000',
+                bodyColor: '#000',
+                titleFont: { size: 15, weight: 'bold' },
+                bodyFont: { size: 15, weight: 'bold' },
+                displayColors: true,
+                padding: 12,
+                callbacks: {
+                    label: (item) => ` ${item.dataset.label}: ${item.raw} Marks`
+                }
+            }
+        },
+        scales: {
+            y: { 
+                grid: { color: 'rgba(255,255,255,0.2)' },
+                ticks: { color: '#fff', font: { size: 14, weight: '800' } }
+            },
+            x: { 
+                grid: { display: false },
+                ticks: { color: '#fff', font: { size: 14, weight: '800' } }
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

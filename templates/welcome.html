@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome | Online Exam</title>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.2);
+            --border: rgba(255, 255, 255, 0.3);
+            --shadow: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, #0a39c5, #00c6ff);
+            overflow: hidden;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            width: 380px;
+            border: 1px solid var(--border);
+            box-shadow: 0 15px 35px var(--shadow);
+            animation: fadeInUp 0.8s ease-out, float 4s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ✨ Shine Effect */
+        .card::before {
+            content: ""; position: absolute; top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-25deg); transition: 0.5s;
+        }
+        .card:hover::before { left: 150%; }
+
+        img {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+            margin-bottom: 15px;
+            transition: 0.4s;
+        }
+        .card:hover img { transform: rotate(5deg) scale(1.1); }
+
+        h1 { color: white; margin: 10px 0; font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        h3 { color: #e0e0e0; font-weight: 300; }
+
+        .info-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px; border-radius: 15px;
+            margin: 20px 0; text-align: left;
+            color: white; font-size: 14px;
+            border-left: 5px solid #00ff88;
+        }
+
+        button {
+            background: #ffffff; color: #0a39c5;
+            border: none; padding: 15px 40px;
+            border-radius: 50px; cursor: pointer;
+            font-size: 18px; font-weight: bold;
+            transition: 0.3s; width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background: #0a39c5; color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+       
+        <h3>Welcome</h3>
+        <h1>Mid Semester Exam</h1>
+        
+        <div class="info-box">
+            ⏱ <b>Duration:</b> 2 Minutes<br>
+            📝 <b>Questions:</b> 6 Tasks<br>
+     
+        </div>
+
+        <form action="/login">
+            <button type="submit">Get Started</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result | Performance Report</title>
+    <style>
+        body {
+            margin: 0; font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a39c5, #00c6ff);
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            width: 450px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+
+        h1 { color: #333; font-size: 28px; margin-bottom: 10px; }
+
+        .score-circle {
+            width: 150px; height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00c6ff, #0a39c5);
+            margin: 30px auto;
+            display: flex; flex-direction: column; justify-content: center;
+            color: white; font-weight: bold;
+            box-shadow: 0 10px 20px rgba(10, 57, 197, 0.4);
+            border: 5px solid white;
+        }
+
+        .score-val { font-size: 36px; }
+        .score-max { font-size: 16px; opacity: 0.8; }
+
+        .rank-badge {
+            display: inline-block;
+            background: #fff3cd; color: #856404;
+            padding: 10px 20px; border-radius: 50px;
+            margin-bottom: 30px; font-weight: bold;
+            border: 1px solid #ffeeba;
+        }
+
+        .btn-group { display: flex; flex-direction: column; gap: 15px; }
+
+        button {
+            padding: 15px; border-radius: 12px; border: none;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-retry { background: #000; color: white; }
+        .btn-analysis { background: #0a39c5; color: white; }
+
+        button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Mission Accomplished! 🎯</h1>
+    
+    <div class="score-circle">
+        <span class="score-val">{{score}}</span>
+        <span class="score-max">Out of {{total}}</span>
+    </div>
+
+    <div class="rank-badge">
+        🏆 Your Rank: #{{rank}} / {{total_students}}
+    </div>
+
+    <div class="btn-group">
+        <a href="/exam" style="text-decoration:none;"><button class="btn-retry" style="width:100%;">Re-Attempt Exam 🔁</button></a>
+        <a href="/analysis" style="text-decoration:none;"><button class="btn-analysis" style="width:100%;">Detailed Analysis 📊</button></a>
+    </div>
+</div>
+
+</body>
+</html>
